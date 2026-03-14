@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    
+    <!-- PWA Primary Meta Tags -->
+    <title>VantoOS - AI Executive Command Center</title>
+    <meta name="title" content="VantoOS - AI Executive Command Center" />
+    <meta name="description" content="AI-powered executive command center for multinational leaders, government professionals, and high-performance executives.">
+    <meta name="author" content="VantoOS" />
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- PWA Theme Color & Background -->
+    <meta name="theme-color" content="#1F4E79" />
+    <meta name="background-color" content="#0f172a" />
+    
+    <!-- iOS PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VantoOS" />
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+    
+    <!-- Android PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="VantoOS" />
+    
+    <!-- Microsoft Tiles -->
+    <meta name="msapplication-TileColor" content="#1F4E79" />
+    <meta name="msapplication-TileImage" content="/icons/icon-144x144.png" />
+    
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="VantoOS - AI Executive Command Center" />
+    <meta property="og:description" content="AI-powered executive command center" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- PWA Service Worker & Install Prompt -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((reg) => console.log('SW registered:', reg.scope))
+            .catch((err) => console.log('SW failed:', err));
+        });
+      }
+      
+      let deferredPrompt;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const banner = document.createElement('div');
+        banner.innerHTML = '<div style="position:fixed;bottom:20px;left:20px;right:20px;background:linear-gradient(135deg,#1F4E79,#4F46E4);color:white;padding:16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.3);"><div><div style="font-weight:600">Install VantoOS</div><div style="font-size:12px;opacity:0.9">Add to home screen</div></div><button id="pwa-btn" style="background:white;color:#1F4E79;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:bold">Install</button></div>';
+        document.body.appendChild(banner);
+        document.getElementById('pwa-btn')?.addEventListener('click', async () => {
+          banner.remove();
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        });
+      });
+    </script>
+  </body>
+</html>
